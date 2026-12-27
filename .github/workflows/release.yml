@@ -1,0 +1,118 @@
+name: Release
+
+# Builds the installers for every platform and attaches them to a draft release, together
+# with the PKGBUILD that offers the release to Arch Linux.
+# Runs for tags such as v6.0.0, or by hand from the Actions tab.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      arch_only:
+        description: Only make the Arch package again, from the installers the release already has
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    if: ${{ !inputs.arch_only }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            executable: release/silverload
+          - name: Linux arm64
+            os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            executable: release/silverload
+          - name: macOS Apple silicon
+            os: macos-latest
+            target: aarch64-apple-darwin
+            executable: release/bundle/macos/Silverload.app/Contents/MacOS/silverload
+          # On an Intel runner, not cross-compiled on the Apple silicon ones: those are in
+          # short supply, and here the build can be started to see that it works.
+          - name: macOS Intel
+            os: macos-26-intel
+            target: x86_64-apple-darwin
+            executable: release/bundle/macos/Silverload.app/Contents/MacOS/silverload
+          - name: Windows x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            executable: release/silverload.exe
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils xvfb
+          # The AppImage carries its own GStreamer, with the plugins found here.
+          sudo apt-get install -y gstreamer1.0-plugins-good gstreamer1.0-plugins-bad
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.target }}
+
+      # The extra configuration bundles FFmpeg; it is downloaded for the target by the build.
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: Silverload v__VERSION__
+          releaseDraft: true
+          prerelease: false
+          args: --target ${{ matrix.target }} --config src-tauri/tauri.ffmpeg.conf.json
+
+      # An installer is only worth publishing if what is in it starts on its own system.
+      - name: Start the application
+        shell: bash
+        run: scripts/smoke-test.sh "src-tauri/target/${{ matrix.target }}/${{ matrix.executable }}"
+
+  # Arch Linux gets the release through the AUR, as a PKGBUILD that repackages the Debian
+  # packages built above. It is tried out on Arch before it is attached to the release.
+  arch:
+    name: Arch Linux package
+    needs: build
+    # Also when a build above failed or was skipped: only the Linux ones matter here.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Install tools
+        run: pacman -Syu --noconfirm --needed git github-cli namcap pacman-contrib xorg-server-xvfb
+      - uses: actions/checkout@v7
+
+      - name: Fetch the Debian packages of the release
+        run: |
+          version=$(python -c 'import json; print(json.load(open("package.json"))["version"])')
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          gh release download "v$version" --pattern '*.deb' --dir debs
+
+      - name: Build, install and start the package
+        run: scripts/arch-package.sh "$VERSION" debs aur
+
+      - name: Attach the PKGBUILD to the release
+        run: gh release upload "v$VERSION" aur/PKGBUILD "aur/silverload-bin-$VERSION.aur.tar.gz" --clobber

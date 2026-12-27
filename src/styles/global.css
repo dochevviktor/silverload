@@ -1,0 +1,105 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #1b1d21;
+  --surface: #25282d;
+  --surface-raised: #2f3339;
+  --surface-hover: #393d45;
+  --border: #3b4048;
+  --border-strong: #4c525c;
+
+  --text: #e6e8eb;
+  --text-dim: #a4aab3;
+  --text-faint: #727984;
+
+  /* Silver: the one accent this application has. */
+  --accent: #c9cdd3;
+  --accent-strong: #ffffff;
+  --danger: #e5484d;
+  --focus: #8ab4f8;
+
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow: 0 10px 30px rgb(0 0 0 / 50%), 0 0 0 1px rgb(255 255 255 / 4%);
+
+  --titlebar-height: 40px;
+  --statusbar-height: 32px;
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px / 1.4 var(--font);
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: 11px / 1.5 var(--font);
+  text-align: center;
+  white-space: nowrap;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

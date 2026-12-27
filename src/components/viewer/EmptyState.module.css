@@ -1,0 +1,100 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+
+.logo {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 20px;
+  color: var(--accent);
+  opacity: 0.55;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.hint {
+  margin-top: 4px;
+  color: var(--text-dim);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+.primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #16181b;
+}
+
+.primary:hover {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.primary svg {
+  width: 16px;
+  height: 16px;
+}
+
+.primary kbd {
+  border-color: rgb(0 0 0 / 25%);
+  background: rgb(0 0 0 / 10%);
+  color: inherit;
+}
+
+.secondary {
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+}
+
+.secondary:hover {
+  background: var(--surface-hover);
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 22px;
+  margin-top: 34px;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+/* On a very short window there is only room for the essentials. */
+@media (max-height: 420px) {
+  .logo,
+  .keys {
+    display: none;
+  }
+}

@@ -1,0 +1,137 @@
+.bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  height: var(--statusbar-height);
+  padding: 0 6px 0 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.details {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.details > span {
+  flex: none;
+}
+
+.details > .name {
+  flex: 0 1 auto;
+  min-width: 40px;
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+}
+
+.idle {
+  color: var(--text-faint);
+}
+
+.conversion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+}
+
+.meter {
+  width: 64px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s linear;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+
+.group button {
+  height: 24px;
+}
+
+.group > button[aria-label]:not(.order, .zoom) {
+  width: 24px;
+}
+
+.order,
+.zoom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.order svg {
+  width: 14px;
+  height: 14px;
+}
+
+.order:hover,
+.zoom:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--accent-strong);
+}
+
+.zoom {
+  min-width: 50px;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.position {
+  min-width: 58px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A narrow window keeps the controls and lets go of the details. */
+@media (max-width: 620px) {
+  .details > span:not(.name, .conversion) {
+    display: none;
+  }
+}
+
+@media (max-width: 460px) {
+  .order,
+  .details {
+    display: none;
+  }
+
+  .bar {
+    justify-content: space-between;
+  }
+}

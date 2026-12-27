@@ -1,0 +1,77 @@
+.menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 210px;
+  max-width: 320px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  outline: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover:not(:disabled),
+.item:focus-visible {
+  background: var(--surface-hover);
+  color: var(--accent-strong);
+  outline: none;
+}
+
+.item:disabled {
+  color: var(--text-faint);
+  cursor: default;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-dim);
+}
+
+.icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.item:disabled .icon {
+  color: inherit;
+}
+
+.label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortcut {
+  flex: none;
+  margin-left: 16px;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.separator {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--border);
+}

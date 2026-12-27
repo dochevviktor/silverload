@@ -3,6 +3,6 @@
   "printWidth": 125,
   "trailingComma": "es5",
   "endOfLine": "auto",
-  "jsxBracketSameLine": true,
+  "bracketSameLine": true,
   "quoteProps": "consistent"
 }

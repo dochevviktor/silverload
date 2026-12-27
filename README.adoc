@@ -1,6 +1,8 @@
 [.text-justify]
 = image:icon.png[Silverload,80,80] Project Silverload
 :toc:
+:tauri: https://v2.tauri.app
+:tauri-prerequisites: https://v2.tauri.app/start/prerequisites/
 
 // Preface
 
@@ -10,224 +12,286 @@
 The purpose of this project is to build a thin and lite Image Browser app
 with the hope of offering a decent, modern and simple alternative to
 the default Windows Photo Viewer. +
-This project will be written entirely in TypeScript, where possible.
+The user interface is written in TypeScript, everything underneath it in Rust.
 ======
 
+== {counter:section}. Features
 
-// LINK_VARIABLES_START
-:verElectron: 31.3.0
-:verReact: ^10.5.15
-:verRedux: ^4.1.1
-:verTypescript: ^4.4.4
-:verSass: ^1.43.3
-:verFontAwesome: ^0.1.16
-:verAntDesign: 4.16.13
-:verESLint: ^8.0.1
-:verStyleLint: ^13.13.1
-:verPrettier: 2.3.2
-:verWebpack: 5.76.0
-:verRollup: ^2.56.0
-:verFfmpeg: ^0.10.1
-:verSqlite: ^7.4.3
-// LINK_VARIABLES_END
+* Opens PNG, APNG, JPEG, GIF, WebP, AVIF, BMP, ICO and SVG images, each in a tab of its own:
+  from the file picker, by dropping files on the window, from the command line or
+  through "Open with" in the file manager.
+* Walks the folder of the open image with the arrow keys, by name or by date.
+* Zooms at the pointer, pans, and switches between fit and actual size with a double click.
+* Plays animated GIFs as video, so that they can be paused, scrubbed and slowed down.
+* Remembers the open tabs between runs, if asked to.
+* Runs on Linux, macOS and Windows.
 
-// IMG_VARIABLES_START
-:imgElectron: https://upload.wikimedia.org/wikipedia/commons/9/91/Electron_Software_Framework_Logo.svg
-:imgReact: https://cdn.worldvectorlogo.com/logos/preact.svg
-:imgRedux: https://cdn.worldvectorlogo.com/logos/redux.svg
-:imgTypescript: https://cdn.worldvectorlogo.com/logos/typescript.svg
-:imgSass: https://cdn.worldvectorlogo.com/logos/sass-1.svg
-:imgFontAwesome: https://cdn.worldvectorlogo.com/logos/fontawesome-1.svg
-:imgAntDesign: https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg
-:imgESLint: https://cdn.worldvectorlogo.com/logos/eslint-1.svg
-:imgStyleLint: https://cdn.worldvectorlogo.com/logos/stylelint.svg
-:imgPrettier: https://cdn.worldvectorlogo.com/logos/prettier-1.svg
-:imgWebpack: https://cdn.worldvectorlogo.com/logos/webpack-icon.svg
-:imgFfmpeg: https://upload.wikimedia.org/wikipedia/commons/7/76/FFmpeg_icon.svg
-// IMG_VARIABLES_END
+Press `?` in the application for the keyboard shortcuts.
 
-// GH_VARIABLES_START
-:ghElectron: https://github.com/electron/electron
-:ghReact: https://github.com/preactjs/preact
-:ghRedux: https://github.com/reduxjs/redux
-:ghTypescript: https://github.com/microsoft/TypeScript
-:ghSass: https://github.com/sass/sass
-:ghFontAwesome: https://github.com/FortAwesome/react-fontawesome
-:ghAntDesign: https://github.com/ant-design/ant-design
-:ghESLint: https://github.com/eslint/eslint
-:ghStyleLint: https://github.com/stylelint/stylelint
-:ghPrettier: https://github.com/prettier/prettier
-:ghWebpack: https://github.com/webpack/webpack
-:ghFfmpeg: https://github.com/ffmpegwasm/ffmpeg.wasm
-// GH_VARIABLES_END
+== {counter:section}. Built With
 
-
-
-== {counter:section}. Libraries Used
-
-======
-[cols="^.^1,.^2s,.^4s,.^5",frame="all", grid="rows"]
+[cols="2s,5",frame="all",grid="rows"]
 |======
-2+h|Library
-h|Version
+h|Library
 h|Usage
 
-a|image::{imgElectron}[link={ghElectron},40,40]
-|Electron
-a|[source, subs="attributes"]
-----
-electron: {verElectron}
-----
-|Main platform used by the application
+|{tauri}[Tauri 2]
+|Application shell: a Rust backend and the web view of the operating system
 
-a|image::{imgReact}[link={ghReact},50,50]
-[Electron,50,50]
-|Preact
-a|[source, subs="attributes"]
-----
-preact: {verReact}
-----
-|Fast alternative to React with the same modern API
+|https://react.dev[React 19]
+|User interface
 
-a|image::{imgRedux}[link={ghRedux},50,50]
-|Redux
-a|[source, subs="attributes"]
-----
-redux: {verRedux}
-----
-|State container for our React components
+|https://zustand.docs.pmnd.rs[Zustand]
+|State of the user interface
 
-a|image::{imgTypescript}[link={ghTypescript},50,50]
-|Typescript
-a|[source, subs="attributes"]
-----
-typescript: {verTypescript}
-----
-|Adds typed language support for TS(X) files
+|https://vite.dev[Vite]
+|Development server and bundler of the frontend
 
-a|image::{imgSass}[link={ghSass},50,50]
-|Sass/Scss
-a|[source, subs="attributes"]
-----
-sass: {verSass}
-----
-|CSS extension language
+|https://github.com/rusqlite/rusqlite[rusqlite]
+|SQLite database for the settings and the saved tabs, compiled into the application
 
-a|image::{imgFontAwesome}[link={ghFontAwesome},50,50]
-|React Font Awesome
-a|[source, subs="attributes"]
-----
-react-fontawesome: {verFontAwesome}
-----
-|Extensive and easy to use react icon library
+|https://ffmpeg.org[FFmpeg]
+|Converts animated GIFs to video. Runs as a separate program
 
-a|image::{imgAntDesign}[link={ghAntDesign},50,50]
-|Ant Design
-a|[source, subs="attributes"]
-----
-antd: {verAntDesign}
-----
-|React UI design library
+|https://vitest.dev[Vitest] and https://testing-library.com[Testing Library]
+|Tests of the frontend
 
-a|image::{imgESLint}[link={ghESLint},50,50]
-|ESLint
-a|[source, subs="attributes"]
-----
-eslint: {verESLint}
-----
-|JS/TS linter
-
-a|image::{imgStyleLint}[link={ghStyleLint},50,50]
-|StyleLint
-a|[source, subs="attributes"]
-----
-stylelint: {verStyleLint}
-----
-|CSS/SCSS linter
-
-a|image::{imgPrettier}[link={ghPrettier},50,50]
-|Prettier
-a|[source, subs="attributes"]
-----
-prettier: {verPrettier}
-----
-|Code style formatter
-
-a|image::{imgWebpack}[link={ghWebpack},50,50]
-|Webpack
-a|[source, subs="attributes"]
-----
-webpack: {verWebpack}
-----
-|Builder, bundler and development server
-
-a|image::{imgFfmpeg}[link={ghFfmpeg},50,50]
-|FFMPEG
-a|[source, subs="attributes"]
-----
-@ffmpeg/ffmpeg: {verFfmpeg}
-----
-|Video & Audio converter (WASM)
-
+|https://eslint.org[ESLint], https://prettier.io[Prettier], Clippy and rustfmt
+|Linting and formatting
 |======
-[NOTE]
-This project is a work in progress, hence expect changes to this list.
-======
 
-// IMG_VARIABLES_START
-:imgNodeJS: https://cdn.worldvectorlogo.com/logos/nodejs-icon.svg
-:imgYarn: https://cdn.worldvectorlogo.com/logos/yarn.svg
-// IMG_VARIABLES_END
-
-// GH_VARIABLES_START
-:ghNodeJS: https://github.com/nodejs
-:ghYarn: https://github.com/yarnpkg/yarn
-// GH_VARIABLES_END
+The exact versions are in `package.json` and `src-tauri/Cargo.toml`.
 
 == {counter:section}. Requirements
-======
-[cols="^.^1,.^2s,.^4s,.^5",frame="all", grid="rows"]
+
+[cols="2s,2,5",frame="all",grid="rows"]
 |======
-2+h|Application
+h|Application
 h|Version
 h|Usage
 
-a|image::{imgNodeJS}[link={ghNodeJS},40,40]
-|NodeJS
-a|
-----
-node: v14.15.1
-----
-|Libs, Dev Server, Task Launcher, etc...
+|Node.js
+|22.12 or newer
+|Frontend tooling. Comes with npm, the package manager
 
-a|image::{imgYarn}[link={ghYarn},40,40]
-|Yarn
-a|
-----
-yarn: v1.22.5
-----
-|Package manager
+|Rust
+|1.97 or newer
+|Backend. Install it with https://rustup.rs[rustup] or from your distribution
+
+|System libraries
+|
+|What Tauri needs on each platform, see below
 |======
-[NOTE]
-These are the versions that are currently used for this project. +
-Using different versions might affect the stability
-of the application build and install process.
-======
+
+Linux needs the development files of WebKitGTK 4.1:
+
+----
+# Fedora
+sudo dnf install webkit2gtk4.1-devel openssl-devel librsvg2-devel gcc
+
+# Debian and Ubuntu
+sudo apt install libwebkit2gtk-4.1-dev librsvg2-dev build-essential libssl-dev
+----
+
+macOS needs the Xcode command line tools (`xcode-select --install`). Windows needs the
+"Desktop development with C++" workload of the Visual Studio Build Tools; the WebView2
+runtime is part of Windows 10 and 11. The {tauri-prerequisites}[Tauri prerequisites]
+have the details.
 
 == {counter:section}. Install
 
 ----
-yarn install
+npm install
 ----
 
 == {counter:section}. Start
 
 ----
-yarn run start:dev
+npm run dev
+----
+
+This starts the frontend with hot reloading and the application around it.
+
+== {counter:section}. Test
+
+----
+npm test              # frontend: Vitest
+npm run test:rust     # backend: cargo test
+----
+
+The backend tests need the built frontend, because the application embeds it:
+run `npm run web:build` once before the first `npm run test:rust`.
+
+The tests that convert a real GIF use the FFmpeg they find and skip themselves when there
+is none. Set `SILVERLOAD_REQUIRE_FFMPEG=1` to make a missing FFmpeg a failure instead.
+
+----
+npm run lint          # ESLint
+npm run lint:rust     # Clippy
+npm run typecheck     # TypeScript
+npm run format        # Prettier and rustfmt
 ----
 
 == {counter:section}. Package
 
 ----
-yarn run build:prod
+npm run build
 ----
+
+The installers for the platform this runs on end up in `src-tauri/target/release/bundle`:
+`.deb`, `.rpm`, `.AppImage` and a pacman package on Linux, `.dmg` and `.app` on macOS, `.msi`
+and `.exe` on Windows. `+npm run build -- --bundles rpm+` builds only some of them.
+
+The AppImage carries its own WebKitGTK and GStreamer, copied from the machine that builds
+it, which makes it by far the largest of them. Building it needs `patchelf`, and outside
+Debian and Ubuntu it has to be told where the GStreamer plugins are:
+
+----
+# Fedora
+sudo dnf install patchelf
+GSTREAMER_PLUGINS_DIR=/usr/lib64/gstreamer-1.0 \
+GSTREAMER_HELPERS_DIR=/usr/libexec/gstreamer-1.0 \
+npm run build -- --bundles appimage
+----
+
+Each platform builds its own installers. The `Release` workflow in `.github/workflows` does
+that for all of them when a tag such as `v6.0.0` is pushed, and collects the results in a
+draft release.
+
+The workflow also starts each build once on the system it was built for, and the FFmpeg
+bundled with it, using `scripts/smoke-test.sh`. A build that cannot come up fails there and
+not on someone's computer.
+
+[NOTE]
+The installers are not signed with a certificate, so macOS and Windows warn when the
+application is first opened. On macOS it is signed ad hoc, without which a downloaded
+application counts as damaged on Apple silicon; it is opened the first time with _Open
+Anyway_ under _Privacy & Security_ in the system settings. Proper signing needs certificates,
+which are configured in `src-tauri/tauri.conf.json` and `src-tauri/tauri.macos.conf.json`
+once you have them.
+
+== {counter:section}. Arch Linux
+
+Arch Linux gets Silverload through the AUR, as the package `silverload-bin`.
+`packaging/aur/PKGBUILD` describes it: it takes the `.deb` of a release, for x86_64 or
+aarch64, and installs what is in it, FFmpeg included.
+
+----
+# from a published release: the PKGBUILD is one of its files
+curl -LO https://github.com/dochevviktor/silverload/releases/latest/download/PKGBUILD
+makepkg -si
+----
+
+The PKGBUILD in the repository works the same way, for the version it names, but leaves
+the checksums open. The `Release` workflow fills in the version and the checksums, builds
+the package on Arch, installs it and starts the application. Then it attaches two files to
+the release: the finished `PKGBUILD`, and `silverload-bin-<version>.aur.tar.gz` with that
+PKGBUILD and its `.SRCINFO`, which is all an AUR repository consists of.
+
+Publishing a version to the AUR takes an AUR account with an SSH key, and the release to be
+published, because that is where the PKGBUILD downloads from:
+
+----
+git clone ssh://aur@aur.archlinux.org/silverload-bin.git
+tar -xzf silverload-bin-6.0.0.aur.tar.gz -C silverload-bin
+cd silverload-bin
+git add PKGBUILD .SRCINFO
+git commit -m "Silverload 6.0.0"
+git push
+----
+
+To make the two files again for a release that has its installers already, run the
+`Release` workflow by hand with _Only make the Arch package again_ ticked.
+
+== {counter:section}. FFmpeg
+
+Playing GIFs as video is switched on in the settings. The conversion is done by FFmpeg,
+which Silverload looks for in this order:
+
+. the file named by the `SILVERLOAD_FFMPEG` environment variable,
+. `silverload-ffmpeg` next to the application, which is how the installers ship it,
+. `ffmpeg` on the `PATH`.
+
+Without FFmpeg everything else still works, and GIFs are shown as plain images.
+
+`npm run build` bundles FFmpeg. It downloads a static build for the target from a pinned
+release of https://github.com/eugeneware/ffmpeg-static[ffmpeg-static] and checks it against
+the digests in `scripts/fetch-ffmpeg.mjs`. There are two ways around that:
+
+----
+# bundle an FFmpeg of your own choosing
+FFMPEG_BIN=/path/to/ffmpeg npm run build
+
+# bundle none, and rely on the one of the system
+npm run build:lean
+----
+
+[NOTE]
+The downloaded FFmpeg builds are licensed under the GPL, version 3. Silverload itself stays
+under the MIT licence: FFmpeg is a separate program that is merely shipped alongside it, and
+its licence is installed with it. If you distribute installers, the GPL asks you to also
+offer the source code of that FFmpeg build.
+
+Which video format is produced depends on what FFmpeg can encode and what the web view can
+play, in the order H.264, VP9, VP8. On Linux the web view plays video through GStreamer, so
+at least one of these needs a decoder there:
+
+----
+# Fedora
+sudo dnf install gstreamer1-plugins-good gstreamer1-plugins-bad-free gstreamer1-plugin-openh264
+
+# Debian and Ubuntu
+sudo apt install gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
+
+# Arch Linux
+sudo pacman -S gst-plugins-good gst-libav
+----
+
+The `.deb` and `.rpm` packages recommend these, so installing them usually brings the
+decoders along. The Arch package depends on `gst-plugins-good`, which is enough for VP9, and
+offers `gst-libav` for H.264. The AppImage plays with the plugins it was built with.
+
+== {counter:section}. Project Layout
+
+----
+src/                  frontend
+  api/                the only code that talks to Tauri: one function per backend command
+  lib/                logic without side effects: zooming, shortcuts, tab reordering, ...
+  store/              state (session.ts, ui.ts) and everything the user can do (actions.ts)
+  components/         React components, each with its CSS module
+  test/               test setup and a stand-in for the backend
+src-tauri/            backend
+  src/commands.rs     the commands the frontend can call
+  src/media.rs        recognises images by their content
+  src/folder.rs       lists and sorts the images of a folder
+  src/gif.rs          counts the frames of a GIF
+  src/ffmpeg.rs       finds FFmpeg, converts GIFs and keeps the videos in a cache
+  src/db.rs           settings and saved tabs in SQLite
+  src/launch.rs       files from the command line
+  capabilities/       what the web view is allowed to ask of the backend
+scripts/              fetch-ffmpeg.mjs
+----
+
+The frontend calls the backend through Tauri commands, which are plain `async` functions on
+both sides. Images are not sent across: the web view loads them straight from disk through
+Tauri's asset protocol, and only files the backend has checked to be images are let through.
+
+Settings and saved tabs live in `silverload.db` in the data directory of the application,
+converted videos in its cache directory, which is trimmed to 512 MB at startup:
+
+[cols="1s,4",frame="all",grid="rows"]
+|======
+|Linux
+|`~/.local/share/io.github.dochevviktor.silverload` and `~/.cache/io.github.dochevviktor.silverload`
+
+|macOS
+|`~/Library/Application Support/io.github.dochevviktor.silverload` and `~/Library/Caches/io.github.dochevviktor.silverload`
+
+|Windows
+|`%APPDATA%\io.github.dochevviktor.silverload` and `%LOCALAPPDATA%\io.github.dochevviktor.silverload`
+|======
+
+== {counter:section}. Coming From Version 5
+
+Version 6 replaced Electron with Tauri and was rewritten on the way. Settings and saved tabs
+of version 5 are not carried over.

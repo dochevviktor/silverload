@@ -1,0 +1,86 @@
+.stack {
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--statusbar-height) + 12px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 8px 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  animation: slide 0.16s ease-out;
+}
+
+.toast[data-kind='error'] {
+  border-left-color: var(--danger);
+}
+
+.icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.toast[data-kind='error'] .icon {
+  color: var(--danger);
+}
+
+.icon svg,
+.dismiss svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.message {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  margin-top: 2px;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+
+.dismiss {
+  flex: none;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

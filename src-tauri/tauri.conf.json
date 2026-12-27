@@ -1,0 +1,82 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Silverload",
+  "version": "../package.json",
+  "identifier": "io.github.dochevviktor.silverload",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run web:dev",
+    "beforeBuildCommand": "npm run web:build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Silverload",
+        "width": 1024,
+        "height": 728,
+        "minWidth": 360,
+        "minHeight": 240,
+        "center": true,
+        "decorations": false,
+        "backgroundColor": "#1b1d21",
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "img-src": "'self' asset: http://asset.localhost data: blob:",
+        "media-src": "'self' asset: http://asset.localhost blob:",
+        "style-src": "'self' 'unsafe-inline'",
+        "connect-src": "ipc: http://ipc.localhost asset: http://asset.localhost"
+      },
+      "devCsp": {
+        "default-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' asset: http://asset.localhost data: blob:",
+        "media-src": "'self' asset: http://asset.localhost blob:",
+        "connect-src": "'self' ipc: http://ipc.localhost asset: http://asset.localhost ws://localhost:1420"
+      },
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Photography",
+    "shortDescription": "A thin and lite Image Browser app",
+    "longDescription": "Silverload is a small, tabbed image viewer. It opens images straight from the file system, remembers your tabs in a local SQLite database and can turn animated GIFs into video for playback controls.",
+    "publisher": "Viktor Dochev",
+    "copyright": "Copyright (c) 2020 - 2026 Viktor Dochev",
+    "homepage": "https://github.com/dochevviktor/silverload",
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "fileAssociations": [
+      { "ext": ["png", "apng"], "name": "PNG image", "mimeType": "image/png", "role": "Viewer" },
+      { "ext": ["jpg", "jpeg", "jfif"], "name": "JPEG image", "mimeType": "image/jpeg", "role": "Viewer" },
+      { "ext": ["gif"], "name": "GIF image", "mimeType": "image/gif", "role": "Viewer" },
+      { "ext": ["webp"], "name": "WebP image", "mimeType": "image/webp", "role": "Viewer" },
+      { "ext": ["avif"], "name": "AVIF image", "mimeType": "image/avif", "role": "Viewer" },
+      { "ext": ["bmp"], "name": "Bitmap image", "mimeType": "image/bmp", "role": "Viewer" },
+      { "ext": ["svg"], "name": "SVG image", "mimeType": "image/svg+xml", "role": "Viewer" },
+      { "ext": ["ico"], "name": "Icon", "mimeType": "image/x-icon", "role": "Viewer" }
+    ],
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
+      },
+      "deb": {
+        "section": "graphics",
+        "recommends": ["gstreamer1.0-plugins-good", "gstreamer1.0-plugins-bad", "gstreamer1.0-libav"]
+      },
+      "rpm": {
+        "recommends": ["gstreamer1-plugins-good", "gstreamer1-plugins-bad-free", "gstreamer1-plugin-openh264"]
+      }
+    }
+  }
+}

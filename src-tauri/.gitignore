@@ -1,0 +1,5 @@
+/target/
+/gen/schemas/
+# Downloaded by scripts/fetch-ffmpeg.mjs
+/binaries/*
+!/binaries/.gitkeep
