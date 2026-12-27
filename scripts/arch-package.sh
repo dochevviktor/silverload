@@ -15,7 +15,9 @@ set -euo pipefail
 
 version=${1:?usage: arch-package.sh <version> <directory with the .deb files> <output directory>}
 debs=$(realpath "${2:?the directory with the .deb files is missing}")
-output=${3:?the output directory is missing}
+# Made absolute here, because the work below happens in a directory of its own.
+mkdir -p "${3:?the output directory is missing}"
+output=$(realpath "$3")
 root=$(realpath "$(dirname "$0")/..")
 user=silverload-build
 
@@ -65,7 +67,6 @@ pacman -U --noconfirm "$package"
 # WebKit's sandbox cannot be set up by root inside a container.
 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 "$root/scripts/smoke-test.sh" /usr/bin/silverload
 
-mkdir -p "$output"
 cp PKGBUILD "$output"
 # An archive, because a release on GitHub cannot hold a file called .SRCINFO.
 tar -czf "$output/silverload-bin-$version.aur.tar.gz" PKGBUILD .SRCINFO
