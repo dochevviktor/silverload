@@ -1,11 +1,17 @@
 name: Release
 
-# Builds the installers for every platform and attaches them to a draft release.
+# Builds the installers for every platform and attaches them to a draft release, together
+# with the PKGBUILD that offers the release to Arch Linux.
 # Runs for tags such as v6.0.0, or by hand from the Actions tab.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      arch_only:
+        description: Only make the Arch package again, from the installers the release already has
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -13,6 +19,7 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.name }}
+    if: ${{ !inputs.arch_only }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -80,3 +87,32 @@ jobs:
       - name: Start the application
         shell: bash
         run: scripts/smoke-test.sh "src-tauri/target/${{ matrix.target }}/${{ matrix.executable }}"
+
+  # Arch Linux gets the release through the AUR, as a PKGBUILD that repackages the Debian
+  # packages built above. It is tried out on Arch before it is attached to the release.
+  arch:
+    name: Arch Linux package
+    needs: build
+    # Also when a build above failed or was skipped: only the Linux ones matter here.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Install tools
+        run: pacman -Syu --noconfirm --needed git github-cli namcap pacman-contrib xorg-server-xvfb
+      - uses: actions/checkout@v7
+
+      - name: Fetch the Debian packages of the release
+        run: |
+          version=$(python -c 'import json; print(json.load(open("package.json"))["version"])')
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          gh release download "v$version" --pattern '*.deb' --dir debs
+
+      - name: Build, install and start the package
+        run: scripts/arch-package.sh "$VERSION" debs aur
+
+      - name: Attach the PKGBUILD to the release
+        run: gh release upload "v$VERSION" aur/PKGBUILD "aur/silverload-bin-$VERSION.aur.tar.gz" --clobber

@@ -170,6 +170,39 @@ Anyway_ under _Privacy & Security_ in the system settings. Proper signing needs 
 which are configured in `src-tauri/tauri.conf.json` and `src-tauri/tauri.macos.conf.json`
 once you have them.
 
+== {counter:section}. Arch Linux
+
+Arch Linux gets Silverload through the AUR, as the package `silverload-bin`.
+`packaging/aur/PKGBUILD` describes it: it takes the `.deb` of a release, for x86_64 or
+aarch64, and installs what is in it, FFmpeg included.
+
+----
+# from a published release: the PKGBUILD is one of its files
+curl -LO https://github.com/dochevviktor/silverload/releases/latest/download/PKGBUILD
+makepkg -si
+----
+
+The PKGBUILD in the repository works the same way, for the version it names, but leaves
+the checksums open. The `Release` workflow fills in the version and the checksums, builds
+the package on Arch, installs it and starts the application. Then it attaches two files to
+the release: the finished `PKGBUILD`, and `silverload-bin-<version>.aur.tar.gz` with that
+PKGBUILD and its `.SRCINFO`, which is all an AUR repository consists of.
+
+Publishing a version to the AUR takes an AUR account with an SSH key, and the release to be
+published, because that is where the PKGBUILD downloads from:
+
+----
+git clone ssh://aur@aur.archlinux.org/silverload-bin.git
+tar -xzf silverload-bin-6.0.0.aur.tar.gz -C silverload-bin
+cd silverload-bin
+git add PKGBUILD .SRCINFO
+git commit -m "Silverload 6.0.0"
+git push
+----
+
+To make the two files again for a release that has its installers already, run the
+`Release` workflow by hand with _Only make the Arch package again_ ticked.
+
 == {counter:section}. FFmpeg
 
 Playing GIFs as video is switched on in the settings. The conversion is done by FFmpeg,
@@ -209,10 +242,14 @@ sudo dnf install gstreamer1-plugins-good gstreamer1-plugins-bad-free gstreamer1-
 
 # Debian and Ubuntu
 sudo apt install gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
+
+# Arch Linux
+sudo pacman -S gst-plugins-good gst-libav
 ----
 
 The `.deb` and `.rpm` packages recommend these, so installing them usually brings the
-decoders along. The AppImage plays with the plugins it was built with.
+decoders along. The Arch package depends on `gst-plugins-good`, which is enough for VP9, and
+offers `gst-libav` for H.264. The AppImage plays with the plugins it was built with.
 
 == {counter:section}. Project Layout
 

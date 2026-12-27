@@ -1,0 +1,40 @@
+# Maintainer: Viktor Dochev
+#
+# Repackages the Debian package of a Silverload release for Arch Linux.
+#
+# The checksums are left open here. The Release workflow fills them in, tries the result
+# out on Arch and attaches the finished PKGBUILD and .SRCINFO to the release: those are
+# the two files that go to the AUR. This one installs the release named by pkgver as is:
+#
+#   makepkg -si
+
+pkgname=silverload-bin
+pkgver=6.0.0
+pkgrel=1
+pkgdesc='A thin and lite image browser'
+arch=('x86_64' 'aarch64')
+url='https://github.com/dochevviktor/silverload'
+# Silverload is MIT. The FFmpeg that comes with it, to play GIFs as video, is GPL.
+license=('MIT' 'GPL-3.0-or-later')
+# gst-plugins-good is what lets the web view play the GIFs that were converted to video.
+depends=('webkit2gtk-4.1' 'gtk3' 'gst-plugins-good')
+optdepends=('gst-libav: play GIFs as H.264 video, which is quicker to convert than VP9'
+            'gst-plugins-bad: the same, in place of gst-libav')
+provides=("silverload=$pkgver")
+conflicts=('silverload')
+# The programs are built already: nothing to strip, no debug symbols to split off.
+options=('!strip' '!debug')
+source=("$pkgname-$pkgver-LICENSE::https://raw.githubusercontent.com/dochevviktor/silverload/v$pkgver/LICENSE")
+source_x86_64=("$url/releases/download/v$pkgver/Silverload_${pkgver}_amd64.deb")
+source_aarch64=("$url/releases/download/v$pkgver/Silverload_${pkgver}_arm64.deb")
+sha256sums=('SKIP')
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+  # makepkg has unpacked the .deb already. The data.tar.gz in it is the file tree to install.
+  bsdtar -xf "$srcdir/data.tar.gz" -C "$pkgdir"
+
+  install -Dm644 "$srcdir/$pkgname-$pkgver-LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  ln -s /usr/lib/Silverload/licenses/ffmpeg-LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/FFmpeg-LICENSE"
+}
