@@ -1,0 +1,38 @@
+[package]
+name = "silverload"
+version = "6.0.0"
+description = "A thin and lite Image Browser app"
+authors = ["Viktor Dochev"]
+license = "MIT"
+repository = "https://github.com/dochevviktor/silverload"
+edition = "2021"
+rust-version = "1.97"
+
+[lib]
+name = "silverload_lib"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# `bundled` compiles SQLite into the binary, so no platform needs a system copy.
+rusqlite = { version = "0.44", features = ["bundled"] }
+infer = "0.22"
+thiserror = "2"
+tokio = { version = "1", features = ["process", "io-util", "sync", "macros", "rt"] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

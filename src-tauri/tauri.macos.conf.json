@@ -1,0 +1,21 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Silverload",
+        "width": 1024,
+        "height": 728,
+        "minWidth": 360,
+        "minHeight": 240,
+        "center": true,
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 14, "y": 22 },
+        "backgroundColor": "#1b1d21",
+        "dragDropEnabled": true
+      }
+    ]
+  }
+}

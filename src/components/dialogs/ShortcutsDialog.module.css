@@ -1,0 +1,31 @@
+.group h3 {
+  margin: 14px 0 4px;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.group dl {
+  margin: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+}
+
+.item dt {
+  color: var(--text);
+}
+
+.item dd {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin: 0;
+}

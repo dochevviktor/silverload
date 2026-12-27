@@ -1,0 +1,33 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.stage[data-pannable] {
+  cursor: grab;
+}
+
+.stage[data-dragging] {
+  cursor: grabbing;
+}
+
+.media {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Sized in its own pixels and then scaled, so no layout rule may resize it. */
+  max-width: none;
+  transform-origin: 0 0;
+  transition: transform 0.14s ease-out;
+  will-change: transform;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  /* A faint checkerboard shows through where the picture is transparent. */
+  background: repeating-conic-gradient(rgb(255 255 255 / 4%) 0% 25%, transparent 0% 50%) 50% / 16px 16px;
+}
+
+.stage[data-instant] .media {
+  transition: none;
+}

@@ -1,0 +1,28 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  padding: 16px;
+  background: rgb(27 29 33 / 82%);
+  pointer-events: none;
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-lg);
+  color: var(--accent-strong);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.frame svg {
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+}

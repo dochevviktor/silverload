@@ -1,0 +1,12 @@
+{
+  "build": {
+    "beforeBuildCommand": "npm run web:build && npm run fetch:ffmpeg"
+  },
+  "bundle": {
+    "externalBin": ["binaries/silverload-ffmpeg"],
+    "resources": {
+      "binaries/ffmpeg-LICENSE.txt": "licenses/ffmpeg-LICENSE.txt",
+      "binaries/ffmpeg-README.txt": "licenses/ffmpeg-README.txt"
+    }
+  }
+}

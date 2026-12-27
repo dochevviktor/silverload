@@ -1,0 +1,27 @@
+.bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--titlebar-height);
+  padding-left: 6px;
+  background: var(--surface);
+  /* Drawn as a shadow so that the active tab covers it and runs into the image area. */
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+/* Room for the traffic lights. */
+.bar[data-mac] {
+  padding-left: 82px;
+  padding-right: 8px;
+}
+
+.add {
+  margin: 0 4px;
+}
+
+.spacer {
+  flex: 1;
+  align-self: stretch;
+  /* However many tabs there are, some of the bar stays free to move the window by. */
+  min-width: 48px;
+}
