@@ -21,18 +21,23 @@ jobs:
           - name: Linux x64
             os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
+            executable: release/silverload
           - name: Linux arm64
             os: ubuntu-22.04-arm
             target: aarch64-unknown-linux-gnu
+            executable: release/silverload
           - name: macOS Apple silicon
             os: macos-latest
             target: aarch64-apple-darwin
+            executable: release/bundle/macos/Silverload.app/Contents/MacOS/silverload
           - name: macOS Intel
             os: macos-latest
             target: x86_64-apple-darwin
+            executable: release/bundle/macos/Silverload.app/Contents/MacOS/silverload
           - name: Windows x64
             os: windows-latest
             target: x86_64-pc-windows-msvc
+            executable: release/silverload.exe
     steps:
       - uses: actions/checkout@v7
 
@@ -40,7 +45,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils xvfb
           # The AppImage carries its own GStreamer, with the plugins found here.
           sudo apt-get install -y gstreamer1.0-plugins-good gstreamer1.0-plugins-bad
 
@@ -68,3 +73,8 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: --target ${{ matrix.target }} --config src-tauri/tauri.ffmpeg.conf.json
+
+      # An installer is only worth publishing if what is in it starts on its own system.
+      - name: Start the application
+        shell: bash
+        run: scripts/smoke-test.sh "src-tauri/target/${{ matrix.target }}/${{ matrix.executable }}"

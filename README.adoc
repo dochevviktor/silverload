@@ -158,9 +158,16 @@ Each platform builds its own installers. The `Release` workflow in `.github/work
 that for all of them when a tag such as `v6.0.0` is pushed, and collects the results in a
 draft release.
 
+The workflow also starts each build once on the system it was built for, with
+`scripts/smoke-test.sh`, so a build that cannot come up fails there and not on someone's
+computer.
+
 [NOTE]
-The installers are not signed. macOS and Windows warn about that when the application is
-first opened. Signing needs certificates, which are configured in `src-tauri/tauri.conf.json`
+The installers are not signed with a certificate, so macOS and Windows warn when the
+application is first opened. On macOS it is signed ad hoc, without which a downloaded
+application counts as damaged on Apple silicon; it is opened the first time with _Open
+Anyway_ under _Privacy & Security_ in the system settings. Proper signing needs certificates,
+which are configured in `src-tauri/tauri.conf.json` and `src-tauri/tauri.macos.conf.json`
 once you have them.
 
 == {counter:section}. FFmpeg
