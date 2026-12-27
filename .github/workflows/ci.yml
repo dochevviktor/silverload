@@ -34,7 +34,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-latest, windows-latest]
+        # Both kinds of Mac, because each ships with a different build of FFmpeg.
+        os: [ubuntu-22.04, macos-latest, macos-26-intel, windows-latest]
     steps:
       - uses: actions/checkout@v7
 

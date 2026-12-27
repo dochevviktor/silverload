@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Starts a built Silverload and checks that it comes up: after a moment it has to be
-# running still and to have created its database.
+# running still and to have created its database. If an FFmpeg is bundled next to it,
+# that has to run on this system as well.
 #
 #   scripts/smoke-test.sh <path to the silverload executable>
 #
@@ -37,6 +38,17 @@ case "$(uname -s)" in
     data_dir="$APPDATA/$identifier"
     ;;
 esac
+
+sidecar="$(dirname "$binary")/silverload-ffmpeg"
+[ -f "$sidecar.exe" ] && sidecar="$sidecar.exe"
+if [ -f "$sidecar" ]; then
+  if ! version=$("$sidecar" -hide_banner -version 2>&1); then
+    echo "The bundled FFmpeg at $sidecar does not run here:" >&2
+    echo "$version" >&2
+    exit 1
+  fi
+  echo "Bundled FFmpeg: ${version%%$'\n'*}"
+fi
 
 database="$data_dir/silverload.db"
 created="and created its database"

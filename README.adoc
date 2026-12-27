@@ -158,9 +158,9 @@ Each platform builds its own installers. The `Release` workflow in `.github/work
 that for all of them when a tag such as `v6.0.0` is pushed, and collects the results in a
 draft release.
 
-The workflow also starts each build once on the system it was built for, with
-`scripts/smoke-test.sh`, so a build that cannot come up fails there and not on someone's
-computer.
+The workflow also starts each build once on the system it was built for, and the FFmpeg
+bundled with it, using `scripts/smoke-test.sh`. A build that cannot come up fails there and
+not on someone's computer.
 
 [NOTE]
 The installers are not signed with a certificate, so macOS and Windows warn when the

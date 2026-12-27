@@ -30,8 +30,10 @@ jobs:
             os: macos-latest
             target: aarch64-apple-darwin
             executable: release/bundle/macos/Silverload.app/Contents/MacOS/silverload
+          # On an Intel runner, not cross-compiled on the Apple silicon ones: those are in
+          # short supply, and here the build can be started to see that it works.
           - name: macOS Intel
-            os: macos-latest
+            os: macos-26-intel
             target: x86_64-apple-darwin
             executable: release/bundle/macos/Silverload.app/Contents/MacOS/silverload
           - name: Windows x64
