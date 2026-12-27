@@ -373,6 +373,24 @@ fn last_lines(text: &str, count: usize) -> String {
     lines[lines.len().saturating_sub(count)..].join(" · ")
 }
 
+/// Whether a finished FFmpeg run produced a video.
+///
+/// The exit status alone does not say: FFmpeg before 6.1 reports success for a file it could
+/// not read a single frame from, and leaves a video with nothing in it.
+fn judge(succeeded: bool, frames_written: u64, errors: &str, status: &str) -> Result<()> {
+    if succeeded && frames_written > 0 {
+        return Ok(());
+    }
+    let reason = last_lines(errors, 3);
+    Err(AppError::Ffmpeg(if !reason.is_empty() {
+        reason
+    } else if succeeded {
+        "FFmpeg found no frames to convert".into()
+    } else {
+        status.into()
+    }))
+}
+
 async fn run_ffmpeg(
     program: &Path,
     encoder: &Encoder,
@@ -393,14 +411,17 @@ async fn run_ffmpeg(
     let report_progress = async {
         let mut lines = BufReader::new(stdout).lines();
         let mut reported = None;
+        let mut written = 0;
         while let Ok(Some(line)) = lines.next_line().await {
             let Some(frame) = parse_frame(&line) else { continue };
+            written = written.max(frame);
             let progress = percent(frame, total_frames);
             if reported != Some(progress) {
                 reported = Some(progress);
                 on_progress(progress);
             }
         }
+        written
     };
     let collect_errors = async {
         let mut bytes = Vec::new();
@@ -408,19 +429,12 @@ async fn run_ffmpeg(
         String::from_utf8_lossy(&bytes).into_owned()
     };
     // Both pipes are drained together so that a chatty FFmpeg can never block on a full one.
-    let ((), errors) = tokio::join!(report_progress, collect_errors);
+    let (frames_written, errors) = tokio::join!(report_progress, collect_errors);
 
     let status = child.wait().await?;
-    if status.success() {
-        on_progress(100);
-        return Ok(());
-    }
-    let reason = last_lines(&errors, 3);
-    Err(AppError::Ffmpeg(if reason.is_empty() {
-        status.to_string()
-    } else {
-        reason
-    }))
+    judge(status.success(), frames_written, &errors, &status.to_string())?;
+    on_progress(100);
+    Ok(())
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -884,6 +898,30 @@ mod tests {
         assert_eq!(err.kind(), "noVideoFormat");
     }
 
+    #[test]
+    fn a_run_only_counts_if_it_wrote_frames() {
+        assert!(judge(true, 12, "", "exit status: 0").is_ok());
+        // Warnings on the way to a video do not spoil it.
+        assert!(judge(true, 12, "deprecated pixel format used", "exit status: 0").is_ok());
+
+        // FFmpeg 6.0 says it succeeded when it could not read the file at all.
+        let empty = judge(true, 0, "[gif @ 0x1] invalid block label\n", "exit status: 0").unwrap_err();
+        assert_eq!(empty.kind(), "ffmpeg");
+        assert!(empty.to_string().contains("invalid block label"));
+        let silent = judge(true, 0, "", "exit status: 0").unwrap_err();
+        assert!(silent.to_string().contains("no frames"));
+    }
+
+    #[test]
+    fn a_failed_run_is_explained_by_what_ffmpeg_said_last() {
+        let err = judge(false, 3, "one\ntwo\nthree\nfour\n", "exit status: 69").unwrap_err();
+        assert!(err.to_string().contains("two · three · four"));
+        assert!(!err.to_string().contains("one"));
+
+        let wordless = judge(false, 0, "", "exit status: 69").unwrap_err();
+        assert!(wordless.to_string().contains("exit status: 69"));
+    }
+
     #[tokio::test]
     async fn a_failed_conversion_leaves_nothing_behind() {
         let dir = tempfile::tempdir().unwrap();
@@ -892,6 +930,7 @@ mod tests {
         };
 
         // A valid header followed by nonsense: the frame count works, the decoding does not.
+        // Newer FFmpeg gives up with an error; older FFmpeg finds nothing and calls that success.
         let broken = dir.path().join("broken.gif");
         let mut bytes = gif(16, 16, &[5, 5]);
         let len = bytes.len();
